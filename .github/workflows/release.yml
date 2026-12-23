@@ -110,12 +110,23 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write   # create the GitHub Release
+      id-token: write   # cosign keyless signing via GitHub OIDC
     steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Download all artifacts
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           path: artifacts
           merge-multiple: true
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Checksum and sign the release archives
+        run: |
+          ci/sign-release.sh artifacts \
+            ntfyer-x86_64-unknown-linux-gnu.tar.gz \
+            ntfyer-aarch64-unknown-linux-gnu.tar.gz \
+            ntfyer-x86_64-apple-darwin.tar.gz \
+            ntfyer-aarch64-apple-darwin.tar.gz
       - name: Create GitHub Release
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
