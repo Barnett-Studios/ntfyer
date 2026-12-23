@@ -19,8 +19,8 @@ channel does not fire. It signals the human and never writes anything back into 
 ## Install
 
 ```sh
-brew tap Barnett-Studios/tap && brew install ntfyer     # or: cargo install ntfyer
-ntfyer doctor                                           # what this machine can do
+brew install Barnett-Studios/tap/ntfyer     # or: cargo install ntfyer
+ntfyer doctor                              # what this machine can do
 ```
 
 - **macOS** needs the Xcode Command Line Tools (`xcode-select --install`): the popup comes from a
