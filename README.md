@@ -90,6 +90,27 @@ On macOS each icon gets its own notifier identity (Notification Center caches ic
 forever), so changing `icon` asks you to allow notifications once more. `NTFYER=off` silences
 everything. Decisions are logged to `~/.local/state/ntfyer/log`.
 
+## Verify a download
+
+Each release archive comes with a keyless [cosign](https://github.com/sigstore/cosign) signature
+bundle (`<archive>.sigstore.json`), and each release with one `SHA256SUMS` over all archives.
+
+With cosign 3, download an archive and its bundle from the release page, then:
+
+```sh
+cosign verify-blob ntfyer-x86_64-unknown-linux-gnu.tar.gz \
+  --bundle ntfyer-x86_64-unknown-linux-gnu.tar.gz.sigstore.json \
+  --certificate-identity-regexp '^https://github\.com/Barnett-Studios/ntfyer/\.github/workflows/release\.yml@refs/tags/v' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+`Verified OK` means this repository's release workflow signed exactly that file on a `v*` tag. The
+bundle carries the transparency-log proof, but cosign still fetches Sigstore's trust root. To verify
+without a network, run `cosign initialize` once while online, then add
+`--trusted-root ~/.sigstore/root/tuf-repo-cdn.sigstore.dev/targets/trusted_root.json`.
+
+`SHA256SUMS` on its own detects a corrupted download, not a replaced one.
+
 ## License
 
 Licensed under either of [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) at your option.

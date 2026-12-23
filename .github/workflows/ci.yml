@@ -63,3 +63,11 @@ jobs:
           test -f "$src/.claude-plugin/plugin.json"
           test "$(jq -r .name "$src/.claude-plugin/plugin.json")" = ntfyer
           test "$(jq -r '.plugins[0].version' .claude-plugin/marketplace.json)" = "$(jq -r .version "$src/.claude-plugin/plugin.json")"
+
+  sign-release-selftest:
+    # Runs ci/sign-release.sh against dummy archives with a stand-in cosign.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: self-test release checksums and signing
+        run: ci/sign-release-test.sh
